@@ -1,0 +1,64 @@
+# Configuration pour l'environnement de développement
+spring:
+  profiles: dev
+
+  # Base de données H2 pour le développement
+  datasource:
+    url: jdbc:h2:mem:sirh_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+    hikari:
+      connection-timeout: 20000
+      maximum-pool-size: 5
+
+  # Configuration H2 Console
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        trace: false
+        web-allow-others: false
+
+  # Désactiver le cache en développement
+  cache:
+    type: NONE
+
+  # Configuration de l'email (MailHog pour le développement)
+  mail:
+    host: localhost
+    port: 1025
+    username:
+    password:
+    protocol: smtp
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
+# Configuration du logging en développement
+logging:
+  level:
+    root: DEBUG
+    com.todayholding.sirh: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+# Configuration de Swagger
+springdoc:
+  swagger-ui:
+    enabled: true
+
+# Configuration CORS pour le développement
+app:
+  cors:
+    allowed-origins: http://localhost:3000,http://localhost:4200,http://localhost:8080
+
+# Désactiver les tâches planifiées en développement
+scheduler:
+  enabled: false

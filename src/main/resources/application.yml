@@ -1,0 +1,165 @@
+# Configuration générale de l'application
+spring:
+  application:
+    name: sirh-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  # Configuration de la base de données
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:sirh_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 20000
+      maximum-pool-size: 10
+      minimum-idle: 5
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      pool-name: SIRH-HikariPool
+
+  # Configuration JPA/Hibernate
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: ${SHOW_SQL:false}
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          lob:
+            non_contextual_creation: true
+    open-in-view: false
+
+  # Configuration Redis (pour le cache)
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    timeout: 5000
+
+  # Configuration de l'email
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    protocol: smtp
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+    from: ${MAIL_FROM:no-reply@todayholding.com}
+
+# Configuration des fichiers uploadés
+file:
+  upload-dir: ${UPLOAD_DIR:./uploads}
+  max-size: ${MAX_FILE_SIZE:10485760} # 10MB
+  storage:
+    type: ${STORAGE_TYPE:LOCAL} # LOCAL ou S3
+    bucket: ${S3_BUCKET:todayholding-sirh}
+
+# Configuration JWT
+jwt:
+  secret: ${JWT_SECRET:TodayHoldingSIRHSecretKey2024TodayHoldingSIRHSecretKey2024}
+  expiration: ${JWT_EXPIRATION:86400000} # 24 heures en millisecondes
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000} # 7 jours en millisecondes
+
+# Configuration 2FA
+2fa:
+  code:
+    length: 6
+    expiry-minutes: 5
+
+# Configuration de l'application
+app:
+  version: 1.0.0
+  description: Système Intégré de Ressources Humaines (SIRH) de Today Holding
+  base-url: ${APP_BASE_URL:http://localhost:8080}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:*}
+  contact:
+    name: Today Holding
+    email: contact@todayholding.com
+    url: https://www.todayholding.com
+  license: Propriétaire
+  license-url: https://www.todayholding.com/license
+
+# Configuration des intégrations
+integration:
+  erp:
+    enabled: ${ERP_ENABLED:false}
+    base-url: ${ERP_BASE_URL:}
+    api-key: ${ERP_API_KEY:}
+    timeout: ${ERP_TIMEOUT:5000}
+  sso:
+    enabled: ${SSO_ENABLED:false}
+    provider: ${SSO_PROVIDER:google}
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:}
+      client-secret: ${GOOGLE_CLIENT_SECRET:}
+    microsoft:
+      client-id: ${MICROSOFT_CLIENT_ID:}
+      client-secret: ${MICROSOFT_CLIENT_SECRET:}
+
+# Configuration du logging
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}
+    com.todayholding.sirh: ${APP_LOG_LEVEL:DEBUG}
+    org.springframework.security: ${SECURITY_LOG_LEVEL:INFO}
+    org.hibernate: ${HIBERNATE_LOG_LEVEL:WARN}
+  file:
+    name: ${LOG_FILE:./logs/sirh.log}
+    max-size: 10MB
+    max-history: 7
+
+# Configuration du serveur
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /api
+    session:
+      timeout: 30m
+  compression:
+    enabled: true
+    mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
+    min-response-size: 1024
+
+# Configuration de SpringDoc OpenAPI (Swagger)
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+    persistAuthorization: true
+
+# Configuration des tâches planifiées
+scheduler:
+  enabled: ${SCHEDULER_ENABLED:true}
+  contract-expiry-check:
+    cron: ${CONTRACT_EXPIRY_CHECK_CRON:0 0 9 * * ?} # Tous les jours à 9h
+  leave-balance-update:
+    cron: ${LEAVE_BALANCE_UPDATE_CRON:0 0 0 1 * ?} # Le 1er de chaque mois à minuit
+  payroll-generation:
+    cron: ${PAYROLL_GENERATION_CRON:0 0 8 28 * ?} # Le 28 de chaque mois à 8h
+
+# Configuration de la sécurité
+security:
+  max-failed-login-attempts: ${MAX_FAILED_LOGIN_ATTEMPTS:5}
+  lockout-duration-minutes: ${LOCKOUT_DURATION_MINUTES:15}
+  password:
+    min-length: 8
+    max-length: 100
+    require-digits: true
+    require-uppercase: true
+    require-lowercase: true
+    require-special: true
+    expiry-days: ${PASSWORD_EXPIRY_DAYS:90}

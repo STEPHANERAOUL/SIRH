@@ -1,0 +1,72 @@
+# Configuration pour l'environnement de production
+spring:
+  profiles: prod
+
+  # Configuration de la base de données PostgreSQL
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-timeout: 20000
+      maximum-pool-size: 20
+      minimum-idle: 10
+
+  # Configuration JPA pour la production
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+  # Configuration Redis pour la production
+  redis:
+    host: ${REDIS_HOST}
+    port: ${REDIS_PORT}
+    password: ${REDIS_PASSWORD}
+
+  # Configuration de l'email pour la production
+  mail:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    protocol: smtp
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+
+# Configuration du logging en production
+logging:
+  level:
+    root: WARN
+    com.todayholding.sirh: INFO
+    org.springframework.security: WARN
+    org.hibernate: WARN
+  file:
+    name: /var/log/sirh/sirh.log
+
+# Configuration de Swagger en production (désactivé par défaut)
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+
+# Configuration CORS pour la production
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:https://sirh.todayholding.com}
+
+# Activer les tâches planifiées en production
+scheduler:
+  enabled: true
+
+# Configuration de la sécurité en production
+security:
+  max-failed-login-attempts: 5
+  lockout-duration-minutes: 30
